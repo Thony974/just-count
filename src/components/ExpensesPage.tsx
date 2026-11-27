@@ -100,7 +100,7 @@ export default function ExpensesPage({ userId }: { userId?: number }) {
             header="Date"
             body={({ creationDate, isPlanned }: Expense) =>
               isPlanned ? (
-                <Tag severity={"success"} value="Programmée" />
+                <Tag severity={"success"} value="Mensualisée" />
               ) : (
                 formatDate(creationDate)
               )
@@ -108,10 +108,10 @@ export default function ExpensesPage({ userId }: { userId?: number }) {
           />
           <Column rowEditor />
           <Column
-            body={({ title, amount, userId }: Expense) => (
+            body={({ title, amount, isPlanned, userId }: Expense) => (
               <span
                 className="pi pi-clone"
-                onClick={() => addExpense({ title, amount, userId })}
+                onClick={() => addExpense({ title, amount, isPlanned, userId })}
               ></span>
             )}
           />

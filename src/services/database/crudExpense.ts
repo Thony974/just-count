@@ -7,14 +7,21 @@ import prisma from "@database/prisma/prisma";
 export async function createExpense({
   title,
   amount,
+  isPlanned,
   userId,
-}: Pick<Expense, "title" | "amount" | "userId">) {
-  console.debug("Creating expense with data:", { title, amount, userId });
+}: Pick<Expense, "title" | "amount" | "isPlanned" | "userId">) {
+  console.debug("Creating expense with data:", {
+    title,
+    amount,
+    isPlanned,
+    userId,
+  });
   try {
     const expense = await prisma.expense.create({
       data: {
         title,
         amount,
+        isPlanned,
         userId,
       },
     });
@@ -70,21 +77,6 @@ export async function deleteExpenses(ids: string[]) {
     return deletedExpenses;
   } catch (error) {
     console.error("Error deleting multiple expenses:", error);
-    return null;
-  }
-}
-
-export async function cleanupUnplannedExpenses() {
-  console.debug("Cleaning up unplanned expenses");
-
-  try {
-    const deletedExpenses = await prisma.expense.deleteMany({
-      where: { isPlanned: false },
-    });
-
-    return deletedExpenses;
-  } catch (error) {
-    console.error("Error cleaning up unplanned expenses:", error);
     return null;
   }
 }

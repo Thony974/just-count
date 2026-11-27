@@ -3,14 +3,15 @@
 import { useRef, useState } from "react";
 
 import { InputText } from "primereact/inputtext";
-import { InputNumber } from "primereact/inputnumber";
 import { Button } from "primereact/button";
 
 import { Expense } from "@database/prisma/generated/client";
 
 import useStore from "@/services/statemanager/store";
 
+import { StyledCurrencyInput } from "./StyledCurrencyInput";
 import styles from "./expenseInput.module.css";
+import { InputSwitch } from "primereact/inputswitch";
 
 export interface ExpenseInputProps {
   userId?: number;
@@ -31,16 +32,17 @@ export default function ExpenseInput({
   const [newExpense, setNewExpense] = useState({
     title: "",
     amount: 0.0,
+    isPlanned: false,
   });
 
   const addNewExpense = async () => {
-    const { title, amount } = newExpense;
+    const { title, amount, isPlanned } = newExpense;
     if (!newExpense.title.length) {
       console.error("New expense has no title name");
       return;
     }
 
-    await addExpense({ title, amount, userId: userId ?? null });
+    await addExpense({ title, amount, isPlanned, userId: userId ?? null });
     cleanup();
   };
 
@@ -53,7 +55,7 @@ export default function ExpenseInput({
 
   const cleanup = () => {
     formRef.current?.reset();
-    setNewExpense({ title: "", amount: 0.0 });
+    setNewExpense({ title: "", amount: 0.0, isPlanned: false });
     titleInputRef.current?.focus();
   };
 
@@ -67,37 +69,60 @@ export default function ExpenseInput({
         ref={titleInputRef}
         className={styles.expenseInputItem}
         name="title"
-        placeholder="Nom"
+        placeholder="Nom de la dépense"
         onChange={(e) =>
-          setNewExpense({ ...newExpense, title: e.target.value })
+          setNewExpense((previous) => ({
+            ...previous,
+            title: e.target.value,
+          }))
         }
         required
       />
-      <InputNumber
+      {/** InputNumber does not handle decimal input intuitively on some mobile browsers */}
+      <StyledCurrencyInput
         className={styles.expenseInputItem}
         name="amount"
-        placeholder="0,00 €"
-        mode="currency"
-        currency="EUR"
-        locale="fr-FR"
-        onChange={(e) =>
-          setNewExpense({ ...newExpense, amount: e.value ?? 0.0 })
+        onValueChange={(_, __, values) =>
+          setNewExpense((previous) => ({
+            ...previous,
+            amount: values?.float ?? 0.0,
+          }))
         }
         required
       />
-      <Button
-        className={styles.addExpenseAction}
-        label={"Ajouter"}
-        icon="pi pi-plus"
-      />
-      <Button
-        className={styles.deleteSelectionAction}
-        style={{ visibility: toDeleteSelection?.length ? "initial" : "hidden" }}
-        label={"Supprimer selection"}
-        icon="pi pi-trash"
-        severity="danger"
-        onClick={deleteSelectedExpenses}
-      />
+      <div className={styles.plannedControl}>
+        <label htmlFor="isPlanned">Mensualisée ? (ex. Assurance)</label>
+        <InputSwitch
+          inputId="isPlanned"
+          name="isPlanned"
+          onChange={(e) =>
+            setNewExpense((previous) => ({
+              ...previous,
+              isPlanned: Boolean(e.value),
+            }))
+          }
+          checked={newExpense.isPlanned}
+        />
+      </div>
+      <div className={styles.expenseActions}>
+        <Button
+          className={styles.addExpenseAction}
+          label={"Ajouter"}
+          icon="pi pi-plus"
+          type="submit"
+        />
+        <Button
+          className={styles.deleteSelectionAction}
+          style={{
+            visibility: toDeleteSelection?.length ? "initial" : "hidden",
+          }}
+          label={"Supprimer"}
+          icon="pi pi-trash"
+          severity="danger"
+          type="button"
+          onClick={deleteSelectedExpenses}
+        />
+      </div>
     </form>
   );
 }

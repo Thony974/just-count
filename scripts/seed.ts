@@ -53,34 +53,42 @@ async function main() {
       {
         title: "Courses",
         amount: 400,
+        isPlanned: true,
       },
       {
         title: "Electricité",
         amount: 50,
+        isPlanned: true,
       },
       {
         title: "Box Internet",
         amount: 30,
+        isPlanned: true,
       },
       {
         title: "Rodin",
         amount: 150,
+        isPlanned: true,
       },
       {
         title: "Cantine",
         amount: 120,
+        isPlanned: true,
       },
       {
         title: "Charges Copro",
         amount: 200,
+        isPlanned: true,
       },
       {
         title: "Occasionnel",
         amount: 250,
+        isPlanned: true,
       },
       {
         title: "Ajustement",
         amount: 600,
+        isPlanned: true,
       },
     ],
   });

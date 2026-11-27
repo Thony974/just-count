@@ -58,7 +58,7 @@ export default function ExpensesPickList({
         <div>{formatCurrency(item.amount)}</div>
         <div>
           {item.isPlanned ? (
-            <Tag severity={"success"} value="Programmée" />
+            <Tag severity={"success"} value="Mensualisée" />
           ) : (
             formatDate(item.creationDate)
           )}

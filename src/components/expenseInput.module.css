@@ -17,18 +17,50 @@
   flex-shrink: 0;
 }
 
+.plannedControl {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 0.25rem;
+  flex-shrink: 0;
+}
+
+.plannedControl label {
+  white-space: nowrap;
+}
+
+.expenseActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
 @media (max-width: 640px) {
   .addExpenseContainer {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
     width: 100%;
     padding-right: 0;
   }
 
   .expenseInputItem,
+  .plannedControl {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
   .addExpenseAction,
   .deleteSelectionAction {
     width: 100%;
-    flex-basis: 100%;
+    margin: 0.5rem 0 0;
+  }
+
+  .expenseActions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
   }
 }
