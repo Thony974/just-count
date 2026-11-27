@@ -33,7 +33,7 @@ interface StoreState {
   fetchSalary: (userId: number) => Promise<void>;
   fetchExpenses: (userId: number | null) => Promise<void>;
   addExpense: (
-    expense: Pick<Expense, "title" | "amount" | "userId">,
+    expense: Pick<Expense, "title" | "amount" | "isPlanned" | "userId">,
   ) => Promise<void>;
   updateExpense: (expense: Expense) => Promise<Expense | null>;
   deleteExpenses: (id: string[]) => Promise<Prisma.BatchPayload | null>;
@@ -140,10 +140,10 @@ const useStore = create<StoreState>((set, get) => ({
       }));
     }
   },
-  addExpense: async ({ title, amount, userId }) => {
+  addExpense: async ({ title, amount, isPlanned, userId }) => {
     set({ loading: true });
 
-    const expense = await createExpense({ title, amount, userId });
+    const expense = await createExpense({ title, amount, isPlanned, userId });
     if (!expense) {
       set({ loading: false });
       return;

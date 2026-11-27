@@ -147,12 +147,14 @@ describe("zustand store", () => {
     await useStore.getState().addExpense({
       title: "Rent",
       amount: 1000,
+      isPlanned: false,
       userId: 4,
     });
 
     expect(createExpense).toHaveBeenCalledWith({
       title: "Rent",
       amount: 1000,
+      isPlanned: false,
       userId: 4,
     });
     expect(useStore.getState().userExpenses.get(4)).toEqual([createdExpense]);
@@ -170,6 +172,7 @@ describe("zustand store", () => {
     await useStore.getState().addExpense({
       title: "Internet",
       amount: 65,
+      isPlanned: false,
       userId: null,
     });
 
@@ -182,6 +185,7 @@ describe("zustand store", () => {
     await useStore.getState().addExpense({
       title: "Failed",
       amount: 10,
+      isPlanned: false,
       userId: 7,
     });
 

@@ -7,14 +7,21 @@ import prisma from "@database/prisma/prisma";
 export async function createExpense({
   title,
   amount,
+  isPlanned,
   userId,
-}: Pick<Expense, "title" | "amount" | "userId">) {
-  console.debug("Creating expense with data:", { title, amount, userId });
+}: Pick<Expense, "title" | "amount" | "isPlanned" | "userId">) {
+  console.debug("Creating expense with data:", {
+    title,
+    amount,
+    isPlanned,
+    userId,
+  });
   try {
     const expense = await prisma.expense.create({
       data: {
         title,
         amount,
+        isPlanned,
         userId,
       },
     });
