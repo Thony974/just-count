@@ -1,0 +1,16 @@
+.page {
+  width: 100%;
+  background-color: #f0f0f0;
+}
+
+.fullWidthTabPanel {
+  width: 100%;
+  margin-left: 0;
+}
+
+@media (max-width: 768px) {
+  .fullWidthTabPanel {
+    width: 110%;
+    margin-left: -5%;
+  }
+}

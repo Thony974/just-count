@@ -1,9 +1,25 @@
 "use client";
 
-import ExpensesPage from "@components/ExpensesPage";
+import { TabView, TabPanel } from "primereact/tabview";
+
+import ExpensesPage from "@/components/ExpensesPage";
+
+import styles from "./page.module.css";
 
 export default function Home() {
   return (
-    <ExpensesPage userId={2} /> // TODO: Assuming a static user ID for now
+    <div className={styles.page}>
+      <TabView>
+        <TabPanel header="Romy" contentClassName={styles.fullWidthTabPanel}>
+          <ExpensesPage userId={2} />
+        </TabPanel>
+        <TabPanel header="Anthony" contentClassName={styles.fullWidthTabPanel}>
+          <ExpensesPage userId={1} />
+        </TabPanel>
+        <TabPanel header="Commun" contentClassName={styles.fullWidthTabPanel}>
+          <ExpensesPage />
+        </TabPanel>
+      </TabView>
+    </div>
   );
 }
