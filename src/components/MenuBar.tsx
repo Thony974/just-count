@@ -1,38 +1,74 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
-
-import { Menubar } from "primereact/menubar";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { BreadCrumb } from "primereact/breadcrumb";
+import type { MenuItem } from "primereact/menuitem";
 
 export default function MenuBar() {
-  const router = useRouter();
   const pathname = usePathname();
 
-  const items = [
+  const items: MenuItem[] = [
     {
-      label: "Dépenses Romy",
-      command: () => router.push("/"),
-      path: "/",
-    },
-    {
-      label: "Dépenses Anthony",
-      command: () => router.push("/partnerExpenses"),
-      path: "/partnerExpenses",
-    },
-    {
-      label: "Dépenses communes",
-      command: () => router.push("/monthlyFees"),
-      path: "/monthlyFees",
+      label: "Dépenses",
+      url: "/",
     },
     {
       label: "Comptabilité",
-      command: () => router.push("/accounting"),
-      path: "/accounting",
+      url: "/accounting",
     },
-  ].map((item) => ({
-    ...item,
-    className: pathname === item.path ? "p-highlight" : undefined,
-  }));
+    ...(pathname === "/report"
+      ? [
+          {
+            label: "Rapport",
+          },
+        ]
+      : []),
+  ].map((item) => {
+    const isActive = Boolean(item.url) && pathname === item.url;
 
-  return <Menubar model={items} />;
+    return {
+      ...item,
+      template: (templateItem) =>
+        templateItem.url ? (
+          <Link
+            href={templateItem.url}
+            className="p-menuitem-link"
+            aria-current={isActive ? "page" : undefined}
+          >
+            <span
+              className="p-menuitem-text"
+              style={isActive ? { color: "#0D89EC" } : undefined}
+            >
+              {templateItem.label}
+            </span>
+          </Link>
+        ) : (
+          <span
+            className="p-menuitem-text"
+            style={{ color: "#0D89EC" }}
+            aria-current="page"
+          >
+            {templateItem.label}
+          </span>
+        ),
+    };
+  });
+
+  const home: MenuItem = {
+    icon: "pi pi-home",
+    url: "/",
+    template: () => (
+      <Link
+        href="/"
+        className="p-menuitem-link"
+        aria-label="Accueil"
+        aria-current={pathname === "/" ? "page" : undefined}
+      >
+        <span className="pi pi-home p-menuitem-icon" />
+      </Link>
+    ),
+  };
+
+  return <BreadCrumb model={items} home={home} />;
 }

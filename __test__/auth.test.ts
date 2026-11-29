@@ -64,7 +64,7 @@ describe("shouldAllowRequest", () => {
       }),
     ).toBe(true);
 
-    expect(shouldAllowRequest({ auth: null, pathname: "/monthlyFees" })).toBe(
+    expect(shouldAllowRequest({ auth: null, pathname: "/accounting" })).toBe(
       false,
     );
   });
