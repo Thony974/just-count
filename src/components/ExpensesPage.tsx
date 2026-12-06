@@ -1,25 +1,32 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { DataTable } from "primereact/datatable";
 import { Column, ColumnEditorOptions } from "primereact/column";
 import { InputText } from "primereact/inputtext";
 import { InputNumber } from "primereact/inputnumber";
+import { ContextMenu } from "primereact/contextmenu";
 
 import { Expense } from "@database/prisma/generated/client";
 
 import useStore from "@/services/statemanager/store";
 import { formatCurrency, formatDate } from "@utils/utils";
 import LoadingComponent from "@/components/LoadingComponent";
-
-import ExpenseInput from "./ExpenseInput";
+import ExpenseCloneDialog from "@components/ExpenseCloneDialog";
+import ExpenseInput from "@/components/ExpenseInput";
 
 import styles from "./expensesPage.module.css";
 import { Tag } from "primereact/tag";
 
 export default function ExpensesPage({ userId }: { userId?: number }) {
-  const [selection, setSelection] = useState<Expense[]>([]);
+  const [multipleSelection, setMultipleSelection] = useState<Expense[]>([]);
+
+  const contextMenu = useRef<ContextMenu | null>(null);
+
+  const [cloneDialogVisible, setCloneDialogVisible] = useState(false);
+  const [selectedExpenseFromContextMenu, setSelectedExpenseFromContextMenu] =
+    useState<Expense | null>(null);
 
   const userExpenses = useStore((state) =>
     state.userExpenses.get(userId ?? -1),
@@ -65,12 +72,88 @@ export default function ExpensesPage({ userId }: { userId?: number }) {
     );
   };
 
+  /**
+   * Creates a new expense with the same properties as the original one, but with a different amount (repartition).
+   * The original expense is updated to have the remaining amount.
+   * @param originalExpense
+   * @param amount
+   */
+  const handleSplitClone = async (originalExpense: Expense, amount: number) => {
+    const newExpense = {
+      ...originalExpense,
+      amount: originalExpense.amount - amount,
+    };
+    const splitExpense = {
+      ...originalExpense,
+      amount: amount,
+    };
+
+    /** TODO: Assuming addExpense does not throw an error, but it
+     * might be better to handle errors here before updating... */
+    await addExpense(splitExpense);
+    await updateExpense(newExpense);
+  };
+
   return (
     <div className={styles.page}>
+      <ExpenseCloneDialog
+        visible={cloneDialogVisible}
+        sourceAmount={selectedExpenseFromContextMenu?.amount ?? 0}
+        expenseName={selectedExpenseFromContextMenu?.title ?? "Dépense"}
+        onHide={() => {
+          setCloneDialogVisible(false);
+          setSelectedExpenseFromContextMenu(null);
+        }}
+        onClone={() => {
+          if (selectedExpenseFromContextMenu) {
+            addExpense(selectedExpenseFromContextMenu);
+          }
+        }}
+        onSplit={async (amount) => {
+          if (selectedExpenseFromContextMenu) {
+            handleSplitClone(selectedExpenseFromContextMenu, amount);
+          }
+        }}
+      />
+      <ContextMenu
+        model={[
+          {
+            label: "Mensualiser",
+            icon: "pi pi-calendar-plus",
+            command: () => {
+              selectedExpenseFromContextMenu &&
+                updateExpense({
+                  ...selectedExpenseFromContextMenu,
+                  isPlanned: !selectedExpenseFromContextMenu.isPlanned,
+                });
+            },
+          },
+          {
+            label: "Modifier",
+            icon: "pi pi-pencil",
+            command: () => {
+              /* TODO: Move modify logic here */
+            },
+          },
+          {
+            label: "Cloner...",
+            icon: "pi pi-copy",
+            command: () => setCloneDialogVisible(true),
+          },
+          {
+            label: "Supprimer",
+            icon: "pi pi-trash",
+            command: () =>
+              selectedExpenseFromContextMenu &&
+              deleteExpenses([selectedExpenseFromContextMenu.id]),
+          },
+        ]}
+        ref={contextMenu}
+      />
       <ExpenseInput
         userId={userId}
-        toDeleteSelection={selection}
-        onSelectionDeleted={() => setSelection([])}
+        toDeleteSelection={multipleSelection}
+        onSelectionDeleted={() => setMultipleSelection([])}
       />
       {loading ? (
         <LoadingComponent />
@@ -79,8 +162,8 @@ export default function ExpensesPage({ userId }: { userId?: number }) {
           value={expenses}
           className={styles.dataTable}
           selectionMode={"checkbox"}
-          selection={selection}
-          onSelectionChange={(e) => setSelection(e.value)}
+          selection={multipleSelection}
+          onSelectionChange={(e) => setMultipleSelection(e.value)}
           editMode="row"
           onRowEditComplete={(e) => {
             const updatedExpense = e.newData as Expense;
@@ -106,36 +189,21 @@ export default function ExpensesPage({ userId }: { userId?: number }) {
               )
             }
           />
-          <Column rowEditor />
-          <Column
-            body={({ title, amount, isPlanned, userId }: Expense) => (
-              <span
-                className="pi pi-clone"
-                onClick={() => addExpense({ title, amount, isPlanned, userId })}
-              ></span>
-            )}
-          />
-          <Column
-            body={({ id }: Expense) => (
-              <span
-                className="pi pi-trash"
-                onClick={() => deleteExpenses([id])}
-              ></span>
-            )}
-          />
           <Column
             body={(expense: Expense) => (
               <span
-                className="pi pi-calendar-plus"
-                onClick={() => {
-                  updateExpense({
-                    ...expense,
-                    isPlanned: !expense.isPlanned,
-                  });
+                className="pi pi-ellipsis-v"
+                onClick={(e) => {
+                  if (contextMenu.current) {
+                    setSelectedExpenseFromContextMenu(expense);
+                    contextMenu.current.show(e);
+                  }
                 }}
               ></span>
             )}
           />
+          {/** Move edition to context menu */}
+          <Column rowEditor />
         </DataTable>
       )}
     </div>
